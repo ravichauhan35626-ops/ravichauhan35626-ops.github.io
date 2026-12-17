@@ -129,6 +129,7 @@
 .feedback-form textarea { resize: vertical; min-height: 100px; }
 .button-light { width: 100%; margin-top: 15px; color: white; background: var(--orange-dark); }
 .button-light:hover { background: var(--ink); }
+.button-light:disabled { cursor: wait; opacity: .75; transform: none; }
 .form-note { min-height: 14px; margin: 11px 0 0; color: var(--muted); font-size: 9px; }
 .footer { min-height: 78px; display: flex; align-items: center; justify-content: space-between; gap: 15px; }
 .footer > p { margin: 0; color: var(--muted); font-size: 9px; }

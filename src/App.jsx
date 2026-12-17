@@ -108,18 +108,38 @@ const contactLinks = [
 function App() {
   const [activeSection, setActiveSection] = useState('work')
   const [feedbackStatus, setFeedbackStatus] = useState('')
+  const [isSendingFeedback, setIsSendingFeedback] = useState(false)
 
-  function sendFeedback(event) {
+  async function sendFeedback(event) {
     event.preventDefault()
-    const formData = new FormData(event.currentTarget)
-    const subject = encodeURIComponent(`Portfolio feedback from ${formData.get('name')}`)
-    const body = encodeURIComponent(
-      `From: ${formData.get('name')} (${formData.get('email')})\n\n${formData.get('message')}`,
-    )
+    setIsSendingFeedback(true)
+    setFeedbackStatus('Sending your feedback...')
 
-    window.location.href = `mailto:ravichauhan35626@gmail.com?subject=${subject}&body=${body}`
-    setFeedbackStatus('Your email app should open with your message ready to send.')
-    event.currentTarget.reset()
+    const formData = new FormData(event.currentTarget)
+    const payload = {
+      name: formData.get('name'),
+      email: formData.get('email'),
+      message: formData.get('message'),
+    }
+
+    try {
+      const response = await fetch('/api/feedback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      })
+
+      if (!response.ok) {
+        throw new Error(`Feedback request failed with status ${response.status}`)
+      }
+
+      setFeedbackStatus('Thanks! Your feedback has been sent.')
+      event.currentTarget.reset()
+    } catch {
+      setFeedbackStatus('Your feedback could not be sent. Please try the Email link or WhatsApp instead.')
+    } finally {
+      setIsSendingFeedback(false)
+    }
   }
 
   return (
@@ -299,8 +319,10 @@ function App() {
               <input id="feedback-email" name="email" type="email" autoComplete="email" required />
               <label htmlFor="feedback-message">Message</label>
               <textarea id="feedback-message" name="message" rows="4" required />
-              <button className="button button-light" type="submit">Prepare feedback email <Send size={16} /></button>
-              <p className="form-note" role="status">{feedbackStatus || 'Your email app will open to send your message.'}</p>
+              <button className="button button-light" type="submit" disabled={isSendingFeedback}>
+                {isSendingFeedback ? 'Sending...' : 'Send feedback'} <Send size={16} />
+              </button>
+              <p className="form-note" role="status">{feedbackStatus || 'Feedback will be sent directly to Ravi.'}</p>
             </form>
           </div>
         </section>
